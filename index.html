@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📿 عداد الأذكار | تصميم فهد</title>
+  <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji/assets/72x72/1f4ff.png">
+
+  <style>
+    :root {
+      --main-green: #27ae60;
+      --dark-green: #1e5631;
+      --light-green: #b2f2bb;
+      --light-blue: #a5d8ff;
+      --text: #155724;
+      --count: #1e5631;
+      --button: #27ae60;
+      --button-hover: #2ecc71;
+      --done-bg: #a8ffb5;
+      --done-text: #2c3e50;
+    }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background: radial-gradient(circle at 30% 20%, #c8f5c1, #93d8f0, #3b5b3a);
+      background-attachment: fixed;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.6s ease;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        background: radial-gradient(circle at center, #a8f0c4, #6fbad8, #1b3d2f);
+      }
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #081c15, #0b3627, #062519);
+      color: #e6ffe6;
+    }
+
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      color: var(--dark-green);
+      margin: 0;
+    }
+
+    .menu-btn {
+      background: var(--button);
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .menu-btn:hover {
+      background: var(--button-hover);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.4s ease;
+    }
+
+    nav.show {
+      max-height: 300px;
+      opacity: 1;
+      padding: 10px;
+    }
+
+    nav button {
+      border: none;
+      background: linear-gradient(145deg, #2ecc71, #27ae60);
+      color: white;
+      border-radius: 50px;
+      padding: 12px 25px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    nav button:hover {
+      background: linear-gradient(145deg, #3edc85, #2ecc71);
+      transform: translateY(-2px);
+    }
+
+    nav button.active {
+      background: var(--dark-green);
+    }
+
+    #modeBtn {
+      background: linear-gradient(145deg, #155724, #218838);
+    }
+
+    section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      max-width: 800px;
+      padding: 30px;
+    }
+
+    section.active { display: flex; }
+
+    #count {
+      font-size: 5rem;
+      margin: 25px 0;
+      color: var(--count);
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    select, input {
+      font-size: 1.1rem;
+      padding: 10px 25px;
+      margin: 10px;
+      border-radius: 25px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    button {
+      border-radius: 50px;
+      font-size: 1.1rem;
+      padding: 10px 25px;
+      background: linear-gradient(145deg, #27ae60, #2ecc71);
+      border: none;
+      color: white;
+      cursor: pointer;
+      margin: 5px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(145deg, #2ecc71, #27ae60);
+    }
+
+    .done {
+      color: var(--done-text);
+      background-color: var(--done-bg);
+      border-radius: 12px;
+      padding: 15px 25px;
+      margin-top: 15px;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    #popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      font-size: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+      z-index: 200;
+    }
+    #popup.show { opacity: 1; pointer-events: auto; }
+
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      font-size: 0.9rem;
+      text-align: center;
+      color: #333;
+      opacity: 0.8;
+    }
+    footer span {
+      font-weight: bold;
+      color: var(--dark-green);
+    }
+
+    /* زر تثبيت التطبيق */
+    #installBtn {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(145deg, #27ae60, #2ecc71);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      font-size: 1rem;
+      border-radius: 50px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      cursor: pointer;
+      display: none;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+    }
+
+    #installBtn:hover {
+      transform: translateX(-50%) scale(1.05);
+    }
+  </style>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#27ae60">
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(reg => console.log('✅ تم تسجيل Service Worker:', reg))
+          .catch(err => console.log('❌ فشل التسجيل:', err));
+      });
+    }
+  </script>
+</head>
+
+<body>
+  <header>
+    <h1>📿 عداد الأذكار</h1>
+    <button id="menuToggle" class="menu-btn">☰ القائمة</button>
+  </header>
+
+  <nav id="menu">
+    <button class="tab active" data-tab="tasbeeh">📿 الأذكار</button>
+    <button class="tab" data-tab="duaa">🙏 الأدعية</button>
+    <button class="tab" data-tab="quran">📖 القرآن الكريم</button>
+    <button class="tab" data-tab="binbaz">🕌 موقع ابن باز</button>
+    <button id="modeBtn">🌙 الوضع الليلي</button>
+  </nav>
+
+  <section id="tasbeeh" class="active">
+    <label>اختر الذكر:</label>
+    <select id="zekr">
+      <option value="سبحان الله">سبحان الله</option>
+      <option value="الحمد لله">الحمد لله</option>
+      <option value="لا إله إلا الله">لا إله إلا الله</option>
+      <option value="الله أكبر">الله أكبر</option>
+    </select>
+    <label>العدد المطلوب:</label>
+    <input type="number" id="limit" value="33" min="1">
+    <div id="count">0</div>
+    <button id="increaseBtn">تسبيح</button>
+    <button id="resetBtn">إعادة التصفير</button>
+    <div id="message" class="done" style="display:none;"></div>
+  </section>
+
+  <section id="duaa">
+    <h2>🌿 دعاء اليوم</h2>
+    <div id="duaa-container"></div>
+  </section>
+
+  <section id="quran">
+    <h2>📖 القرآن الكريم</h2>
+    <a href="https://www.mp3quran.net/ar/mushaf" target="_blank">
+      <button>فتح موقع القرآن الكريم</button>
+    </a>
+  </section>
+
+  <section id="binbaz">
+    <h2>🕌 موقع سماحة الشيخ ابن باز</h2>
+    <a href="https://binbaz.org.sa" target="_blank">
+      <button>فتح موقع ابن باز</button>
+    </a>
+  </section>
+
+  <div id="popup">اكتمل العد المطلوب</div>
+
+  <footer>💻 تصميم <span>فهد</span></footer>
+
+  <!-- زر تثبيت التطبيق -->
+  <button id="installBtn">📲 تثبيت التطبيق</button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabs = document.querySelectorAll(".tab");
+      const sections = document.querySelectorAll("section");
+      const menuToggle = document.getElementById("menuToggle");
+      const menu = document.getElementById("menu");
+      const modeBtn = document.getElementById("modeBtn");
+
+      menuToggle.addEventListener("click", () => {
+        menu.classList.toggle("show");
+      });
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => t.classList.remove("active"));
+          sections.forEach(s => s.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.tab).classList.add("active");
+          menu.classList.remove("show");
+        });
+      });
+
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark");
+        modeBtn.innerText = "☀️ الوضع النهاري";
+      }
+      modeBtn.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        const isDark = document.body.classList.contains("dark");
+        modeBtn.innerText = isDark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+      });
+
+      let count = 0;
+      const countDisplay = document.getElementById("count");
+      const message = document.getElementById("message");
+      const limitInput = document.getElementById("limit");
+      const zekrSelect = document.getElementById("zekr");
+      const increaseBtn = document.getElementById("increaseBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const popup = document.getElementById("popup");
+
+      const saved = JSON.parse(localStorage.getItem("tasbeehData"));
+      if (saved) {
+        count = saved.count;
+        zekrSelect.value = saved.zekr;
+        limitInput.value = saved.limit;
+        countDisplay.innerText = count;
+      }
+
+      function saveData() {
+        localStorage.setItem("tasbeehData", JSON.stringify({
+          count, zekr: zekrSelect.value, limit: limitInput.value
+        }));
+      }
+
+      function increase(e) {
+        e.preventDefault();
+        const limit = parseInt(limitInput.value) || 33;
+        count++;
+        countDisplay.innerText = count;
+        if (count >= limit) {
+          message.style.display = "block";
+          message.innerText = `اكتمل الذكر "${zekrSelect.value}" (${limit} مرة)`;
+          popup.classList.add("show");
+          setTimeout(() => popup.classList.remove("show"), 2500);
+        } else message.style.display = "none";
+        saveData();
+      }
+
+      function reset(e) {
+        e.preventDefault();
+        count = 0;
+        countDisplay.innerText = count;
+        message.style.display = "none";
+        saveData();
+      }
+
+      increaseBtn.addEventListener("click", increase);
+      resetBtn.addEventListener("click", reset);
+
+      const duaaList = [
+        "اللهم إني أسألك الجنة وما قرب إليها من قولٍ وعمل.",
+        "اللهم اغفر لي ولوالدي وللمسلمين أجمعين.",
+        "اللهم اجعلني من الذين يستمعون القول فيتبعون أحسنه.",
+        "اللهم ارزقني قلبًا سليمًا ولسانًا صادقًا.",
+        "اللهم أعني على ذكرك وشكرك وحسن عبادتك.",
+        "اللهم اجعلني لك شاكرًا، لك ذاكرًا، لك مطواعًا.",
+        "اللهم ارزقنا حبك وحب من يحبك وحب عمل يقربنا إلى حبك.",
+        "اللهم اجعل خير عمري آخره، وخير عملي خواتمه."
+      ];
+
+      const duaaContainer = document.getElementById("duaa-container");
+      const randomIndex = Math.floor(Math.random() * duaaList.length);
+      const duaa = duaaList[randomIndex];
+      const likeKey = "like_duaa_" + randomIndex;
+      let liked = localStorage.getItem(likeKey) === "true";
+      let likes = parseInt(localStorage.getItem(likeKey + "_count") || 0);
+      const card = document.createElement("div");
+      card.className = "duaa-card";
+      card.innerHTML = `<p>${duaa}</p><button class="like-btn">👍 ${likes}</button>`;
+      const likeBtn = card.querySelector(".like-btn");
+      likeBtn.addEventListener("click", () => {
+        if (liked) return;
+        likes++;
+        liked = true;
+        localStorage.setItem(likeKey, "true");
+        localStorage.setItem(likeKey + "_count", likes);
+        likeBtn.innerText = "👍 " + likes;
+      });
+      duaaContainer.appendChild(card);
+    });
+
+    // 🔹 زر التثبيت
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block'; // إظهار الزر فقط عند السماح
+    });
+
+    // إظهار الزر دائمًا في بيئة التطوير
+    if (location.hostname === 'localhost' || location.protocol === 'file:') {
+      installBtn.style.display = 'block';
+    }
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(outcome === 'accepted' ? '✅ المستخدم وافق على التثبيت' : '❌ المستخدم رفض التثبيت');
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+      } else {
+        alert('إذا لم يظهر خيار التثبيت، استخدم خيار "إضافة إلى الشاشة الرئيسية" من المتصفح 📲');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+      console.log('🎉 تم تثبيت التطبيق بنجاح!');
+    });
+  </script>
+</body>
+</html>
